@@ -1,9 +1,4 @@
-"""Spreadsheets from a spec dict: create, read, edit, describe. openpyxl does the work.
-
-Formulas are plain strings starting with '=' (openpyxl stores them as formulas,
-Excel or LibreOffice calculates them when the file opens). Reading returns the
-formula text, not a calculated value.
-"""
+"""Create, read and edit .xlsx files with openpyxl."""
 
 import csv
 import os
@@ -80,11 +75,10 @@ def _rows_of(ws, cell_range=None):
     rows = [[c.value for c in row] for row in cells]
     while rows and all(v is None for v in rows[-1]):
         rows.pop()
-    return [[v for v in row] for row in rows]
+    return rows
 
 
 def create_workbook(structure, output):
-    """Build an .xlsx from a spec dict. Returns info about the file."""
     _check_xlsx(output)
     if not isinstance(structure, dict) or not isinstance(structure.get("sheets"), list) or not structure["sheets"]:
         raise ValueError("structure needs a non-empty 'sheets' list, e.g. {\"sheets\": [{\"name\": \"Sales\", \"rows\": [[\"a\", 1]]}]}")
@@ -116,6 +110,10 @@ def list_sheets(path):
         wb.close()
 
 
+def _all_sheets(wb, cell_range=None):
+    return {ws.title: {"rows": _rows_of(ws, cell_range), "dimensions": ws.dimensions} for ws in wb.worksheets}
+
+
 def read_workbook(path, sheet=None, cell_range=None):
     """Rows of one sheet (or every sheet when sheet is None). Formulas come back as text."""
     if not os.path.isfile(path):
@@ -123,7 +121,7 @@ def read_workbook(path, sheet=None, cell_range=None):
     wb = openpyxl.load_workbook(path)
     try:
         if sheet is None:
-            return {"sheets": {ws.title: {"rows": _rows_of(ws, cell_range), "dimensions": ws.dimensions} for ws in wb.worksheets}}
+            return {"sheets": _all_sheets(wb, cell_range)}
         if sheet not in wb.sheetnames:
             raise ValueError(f"no sheet called '{sheet}' in '{path}'. Sheets: {wb.sheetnames}")
         ws = wb[sheet]
@@ -144,7 +142,6 @@ def describe(path):
 
 
 def edit_cell(path, sheet, cell, value):
-    """Set one cell (value or '=FORMULA') and save in place."""
     if not os.path.isfile(path):
         raise ValueError(f"can't find '{path}'")
     wb = openpyxl.load_workbook(path)
@@ -157,7 +154,6 @@ def edit_cell(path, sheet, cell, value):
 
 
 def add_sheet(path, name, rows=None):
-    """Add a new sheet (optionally with rows) and save in place."""
     if not os.path.isfile(path):
         raise ValueError(f"can't find '{path}'")
     name = _check_sheet_name(name)
@@ -172,6 +168,7 @@ def add_sheet(path, name, rows=None):
     return {"path": path, "sheet": name, "sheets": names}
 
 
+# same idea as csv2json's _coerce, kept separate: this one only reads numbers, not true/false
 def _csv_value(text):
     if text == "":
         return None

@@ -1,4 +1,4 @@
-"""Minimal MCP server over stdio. No dependencies, plain JSON-RPC.
+"""MCP server over stdio. Hand-rolled JSON-RPC, no MCP SDK.
 
 Tools: create_workbook, read_workbook, describe_workbook, list_sheets,
 edit_cell, add_sheet, workbook_from_csv.
@@ -105,25 +105,25 @@ TOOLS = [
 ]
 
 
-def _text(payload):
+def _text_result(payload):
     return {"content": [{"type": "text", "text": json.dumps(payload)}]}
 
 
-def _call(name, args):
+def _dispatch_tool(name, args):
     if name == "list_sheets":
-        return _text(list_sheets(args["path"]))
+        return _text_result(list_sheets(args["path"]))
     if name == "describe_workbook":
-        return _text(describe(args["path"]))
+        return _text_result(describe(args["path"]))
     if name == "read_workbook":
-        return _text(read_workbook(args["path"], sheet=args.get("sheet"), cell_range=args.get("range")))
+        return _text_result(read_workbook(args["path"], sheet=args.get("sheet"), cell_range=args.get("range")))
     if name == "create_workbook":
-        return _text(create_workbook(args["structure"], args["output"]))
+        return _text_result(create_workbook(args["structure"], args["output"]))
     if name == "edit_cell":
-        return _text(edit_cell(args["path"], args["sheet"], args["cell"], args["value"]))
+        return _text_result(edit_cell(args["path"], args["sheet"], args["cell"], args["value"]))
     if name == "add_sheet":
-        return _text(add_sheet(args["path"], args["name"], rows=args.get("rows")))
+        return _text_result(add_sheet(args["path"], args["name"], rows=args.get("rows")))
     if name == "workbook_from_csv":
-        return _text(workbook_from_csv(args["path"], args["output"], sheet=args.get("sheet", "Sheet1")))
+        return _text_result(workbook_from_csv(args["path"], args["output"], sheet=args.get("sheet", "Sheet1")))
     raise ValueError(f"unknown tool '{name}'")
 
 
@@ -153,7 +153,7 @@ def run():
             resp = {"result": {"tools": TOOLS}}
         elif method == "tools/call":
             try:
-                resp = {"result": _call(req["params"]["name"], req["params"].get("arguments", {}))}
+                resp = {"result": _dispatch_tool(req["params"]["name"], req["params"].get("arguments", {}))}
             except Exception as e:
                 resp = {"result": {"content": [{"type": "text", "text": json.dumps({"error": str(e)})}], "isError": True}}
         else:

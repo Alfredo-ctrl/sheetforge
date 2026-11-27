@@ -1,4 +1,4 @@
-"""sheetforge command line. Built for agents: JSON in, JSON out."""
+"""sheetforge command line. JSON in, JSON out."""
 
 import argparse
 import json
@@ -16,12 +16,12 @@ from . import (
 )
 
 
-def _fail(msg):
+def _exit_error(msg):
     print(json.dumps({"error": msg}), file=sys.stderr)
     raise SystemExit(1)
 
 
-def _ok(payload):
+def _print_result(payload):
     print(json.dumps(payload))
 
 
@@ -33,32 +33,32 @@ def cmd_create(args):
             structure = json.loads(args.structure)
             result = create_workbook(structure, args.output)
     except (ValueError, FileNotFoundError, OSError) as e:
-        _fail(str(e))
-    _ok(result)
+        _exit_error(str(e))
+    _print_result(result)
 
 
 def cmd_read(args):
     try:
         result = read_workbook(args.input, sheet=args.sheet, cell_range=args.range)
     except ValueError as e:
-        _fail(str(e))
-    _ok(result)
+        _exit_error(str(e))
+    _print_result(result)
 
 
 def cmd_describe(args):
     try:
         result = describe(args.input)
     except ValueError as e:
-        _fail(str(e))
-    _ok(result)
+        _exit_error(str(e))
+    _print_result(result)
 
 
 def cmd_sheets(args):
     try:
         result = list_sheets(args.input)
     except ValueError as e:
-        _fail(str(e))
-    _ok(result)
+        _exit_error(str(e))
+    _print_result(result)
 
 
 def cmd_edit(args):
@@ -69,8 +69,8 @@ def cmd_edit(args):
     try:
         result = edit_cell(args.input, args.sheet, args.cell, value)
     except ValueError as e:
-        _fail(str(e))
-    _ok(result)
+        _exit_error(str(e))
+    _print_result(result)
 
 
 def cmd_add_sheet(args):
@@ -78,8 +78,8 @@ def cmd_add_sheet(args):
         rows = json.loads(args.rows) if args.rows else None
         result = add_sheet(args.input, args.name, rows=rows)
     except (ValueError, json.JSONDecodeError) as e:
-        _fail(str(e))
-    _ok(result)
+        _exit_error(str(e))
+    _print_result(result)
 
 
 def cmd_mcp(args):
@@ -89,7 +89,7 @@ def cmd_mcp(args):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="sheetforge", description="Spreadsheets for AI agents.")
+    parser = argparse.ArgumentParser(prog="sheetforge", description="Create, read and edit .xlsx files.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
