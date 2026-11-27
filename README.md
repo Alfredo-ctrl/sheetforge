@@ -1,8 +1,8 @@
 # sheetforge
 
-Spreadsheets for AI agents. No GUI, no account, no vendor lock-in: a CLI, a Python API and an MCP server that any agent can drive — Muse, Antigravity, Codex, Claude Code, or a local model.
+Create, read and edit real .xlsx files — from the terminal, from Python, or over MCP.
 
-It reads, creates and edits real .xlsx files with openpyxl, so install the package and you are set.
+It reads, creates and edits real .xlsx files with openpyxl.
 
 ## Install
 
@@ -23,7 +23,7 @@ sheetforge read -i sales.xlsx --sheet Sales --range A1:C3
 
 # build a workbook from a JSON structure
 sheetforge create -o sales.xlsx --structure '{
-  "sheets": [{"name": "Sales", "rows": [["Month", "Units"], ["Jan", 12], ["Total", "=SUM(B2:B2)"]]}]
+  "sheets": [{"name": "Sales", "rows": [["Month", "Units"], ["Jan", 12], ["Feb", 19], ["Mar", 8], ["Total", "=SUM(B2:B4)"]]}]
 }'
 
 # or build it from a CSV file
@@ -31,7 +31,7 @@ sheetforge create -o sales.xlsx --csv sales.csv
 
 # change one cell (a value or a formula)
 sheetforge edit -i sales.xlsx --sheet Sales --cell B2 --value 15
-sheetforge edit -i sales.xlsx --sheet Sales --cell B4 --value '=SUM(B2:B3)'
+sheetforge edit -i sales.xlsx --sheet Sales --cell B5 --value '=SUM(B2:B4)'
 
 # add a sheet
 sheetforge add-sheet -i sales.xlsx --name Notes --rows '[["hello", "world"]]'
@@ -43,7 +43,7 @@ sheetforge add-sheet -i sales.xlsx --name Notes --rows '[["hello", "world"]]'
 {
   "sheets": [
     {"name": "Sales",
-     "rows": [["Month", "Units"], ["Jan", 12], ["Total", "=SUM(B2:B2)"]],
+     "rows": [["Month", "Units"], ["Jan", 12], ["Feb", 19], ["Mar", 8], ["Total", "=SUM(B2:B4)"]],
      "freeze": "A2",
      "widths": {"A": 12, "B": 8}}
   ]
@@ -58,7 +58,7 @@ Cell values are text, numbers, true/false or empty. A string starting with `=` i
 from sheetforge import create_workbook, read_workbook, describe, edit_cell, add_sheet, workbook_from_csv
 
 create_workbook({"sheets": [{"name": "Sales",
-                              "rows": [["Month", "Units"], ["Jan", 12], ["Total", "=SUM(B2:B2)"]]}]},
+                              "rows": [["Month", "Units"], ["Jan", 12], ["Feb", 19], ["Mar", 8], ["Total", "=SUM(B2:B4)"]]}]},
                 "sales.xlsx")
 
 read_workbook("sales.xlsx", sheet="Sales")  # rows, dimensions
@@ -70,8 +70,22 @@ workbook_from_csv("sales.csv", "sales.xlsx")
 
 ## MCP server
 
+Any MCP client can use sheetforge as tools:
+
 ```sh
 sheetforge mcp
 ```
 
-Tools: `create_workbook`, `read_workbook`, `describe_workbook`, `list_sheets`, `edit_cell`, `add_sheet`, `workbook_from_csv`.
+It speaks MCP over stdio and exposes `create_workbook`, `read_workbook`, `describe_workbook`, `list_sheets`, `edit_cell`, `add_sheet`, `workbook_from_csv`. Example client config:
+
+```json
+{
+  "mcpServers": {
+    "sheetforge": {"command": "sheetforge", "args": ["mcp"]}
+  }
+}
+```
+
+## License
+
+See [LICENSE](LICENSE).

@@ -5,14 +5,24 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sheetforge"
 version = "0.1.0"
-description = "Spreadsheets built for AI agents. CLI, Python API and MCP server."
+description = "Create, read and edit .xlsx files from the terminal or Python."
 readme = "README.md"
 license = {text = "MIT"}
 authors = [{name = "Alfredo Ramos"}]
 requires-python = ">=3.10"
+keywords = ["xlsx", "spreadsheet", "cli", "mcp"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Utilities",
+]
 dependencies = [
     "openpyxl>=3.1",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Alfredo-ctrl/sheetforge"
+Repository = "https://github.com/Alfredo-ctrl/sheetforge"
 
 [project.scripts]
 sheetforge = "sheetforge.cli:main"
