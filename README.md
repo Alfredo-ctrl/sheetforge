@@ -7,7 +7,7 @@ It reads, creates and edits real .xlsx files with openpyxl, so install the packa
 ## Install
 
 ```sh
-pip install sheetforge
+pip install git+https://github.com/Alfredo-ctrl/sheetforge.git
 ```
 
 ## Use it from the terminal
